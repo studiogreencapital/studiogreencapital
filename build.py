@@ -165,6 +165,7 @@ def page(path, title, desc, body, light=False, extra_js=""):
 <html lang="it"%s>
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
