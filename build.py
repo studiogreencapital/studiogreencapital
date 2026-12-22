@@ -6,8 +6,8 @@ Con il dominio proprio (studiogreencapital.it) mettere BASE = "" e rigenerare.
 """
 import os, re, json
 
-BASE = "/studiogreencapital"          # prefisso degli indirizzi su GitHub Pages; "" con il dominio proprio
-SITE_URL = "https://sagardelledonne.github.io" + BASE
+BASE = ""                             # prefisso degli indirizzi: vuoto perché il sito è sul dominio proprio
+SITE_URL = "https://www.studiogreencapital.it" + BASE
 IMG = BASE + "/assets/img"
 CONTACT_EMAIL = "info@studiogreencapital.it"      # TODO: confermare la casella ordinaria
 PEC = "green-capital-srl@pec.it"
@@ -165,7 +165,6 @@ def page(path, title, desc, body, light=False, extra_js=""):
 <html lang="it"%s>
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
