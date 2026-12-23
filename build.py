@@ -289,7 +289,6 @@ def home():
       <p class="lede rv in rv-d1">Affianchiamo imprese e gruppi industriali nelle decisioni che determinano il costo dell’energia: contratti, approvvigionamento, produzione propria. Un solo interlocutore, indipendente, remunerato sui risultati.</p>
       <div class="actions rv in rv-d2"><a class="btn btn-brass" href="%(b)s/contatti/">Richiedi una valutazione %(a)s</a><a class="btn btn-ghost" href="#mercato">Guarda i prezzi</a></div>
     </div>
-    <aside class="rv in rv-d3"><strong>Advisor, non fornitori.</strong>Nessun prodotto da vendere, nessuna provvigione dai fornitori. Il nostro interesse coincide con il vostro: un costo dell’energia più basso e più prevedibile.</aside>
   </div>
   <div class="scroll-hint" aria-hidden="true"></div>
 </section>""" % {"i": IMG, "b": BASE, "a": arrow()})

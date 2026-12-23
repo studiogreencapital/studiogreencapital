@@ -498,3 +498,4 @@ section{position:relative}
 .card:not(.cta) .ico{display:none}
 .card:not(.cta) .n{margin-top:0}
 .card .foto img[src*="germoglio"]{object-position:50% 72%}
+.hero .wrap{grid-template-columns:1fr}
