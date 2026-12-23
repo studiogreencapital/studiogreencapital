@@ -18,7 +18,17 @@
   function n(v) { return Math.round(v).toLocaleString("it-IT"); }
   function eur(v) { return n(v) + " €"; }
 
+  var USCITE = ["unitario", "nuovo-unitario", "kwp", "investimento", "rientro", "spesa-oggi", "spesa-dopo", "pct", "risparmio", "da-contratto", "da-autocons", "quote"];
+
   function calcola() {
+    // senza consumo e spesa validi non si mostrano numeri
+    if (!(parseFloat(el.consumo.value) > 0) || !(parseFloat(el.spesa.value) > 0)) {
+      USCITE.forEach(function (k) { var x = document.getElementById("sim-" + k); if (x) x.textContent = "—"; });
+      var q = document.getElementById("sim-quote");
+      if (q) q.textContent = "Inserite consumo e spesa annui per vedere il conto.";
+      ["contratto", "autocons"].forEach(function (k) { var b = document.getElementById("sim-barra-" + k); if (b) b.style.width = "0"; });
+      return;
+    }
     var consumo = Math.max(0.1, parseFloat(el.consumo.value) || 1);       // GWh/anno
     var spesa = Math.max(1, parseFloat(el.spesa.value) || 1) * 1000;      // migliaia € -> €
     var mq = Math.max(0, parseFloat(el.superficie.value) || 0);           // m²

@@ -69,6 +69,8 @@
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      // campi obbligatori e consenso: senza, non si apre la posta
+      if (!form.reportValidity()) return;
       var f = form.elements;
       var NL = "\n";
       var lines = [
