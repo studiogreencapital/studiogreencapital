@@ -1,7 +1,7 @@
 /* Studio Green Capital — comportamenti comuni */
 (function () {
   "use strict";
-  var CONTACT_EMAIL = "info@studiogreencapital.it";
+  var CONTACT_EMAIL = "info@greencapital.srl";
 
   // Header: diventa pieno dopo lo scroll, si nasconde scendendo, riappare salendo
   var top = document.getElementById("top");

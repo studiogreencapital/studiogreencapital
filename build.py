@@ -9,7 +9,7 @@ import os, re, json
 BASE = ""                             # prefisso degli indirizzi: vuoto perché il sito è sul dominio proprio
 SITE_URL = "https://www.studiogreencapital.it" + BASE
 IMG = BASE + "/assets/img"
-CONTACT_EMAIL = "info@studiogreencapital.it"      # TODO: confermare la casella ordinaria
+CONTACT_EMAIL = "info@greencapital.srl"
 PEC = "green-capital-srl@pec.it"
 PIVA = "04755500164"
 REA = "MI-2807171"
@@ -93,6 +93,14 @@ SERVICES = [
          get=[("Benefit tangibile", "Un vantaggio economico che le persone vedono in bolletta ogni mese."), ("Zero costi", "Nessun esborso né carico amministrativo per l’azienda."), ("Coerenza", "Un segnale concreto di attenzione alle persone e al tema dell’energia.")],
          who="Imprese di ogni dimensione che vogliono arricchire il piano welfare con un benefit semplice da attivare e apprezzato."),
 ]
+def riassunto(testo, massimo=160):
+    """Descrizione per i motori di ricerca: frasi intere, altrimenti taglio a fine parola."""
+    out = ""
+    for frase in re.split(r"(?<=[.!?]) ", testo):
+        if len(out) + len(frase) + 1 > massimo: break
+        out = (out + " " + frase).strip()
+    return out or testo[:massimo].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
 def surl(s): return BASE + "/servizi/" + s["slug"] + "/"
 
 # ------------------------------------------------------------------ navigazione
@@ -143,9 +151,9 @@ def footer():
 <footer class="foot"><div class="wrap">
   <div class="cols">
     <div>%s<p>Società di consulenza energetica indipendente per imprese e realtà industriali. Contratti, approvvigionamento, produzione propria: un solo interlocutore, remunerato sui risultati.</p></div>
-    <div><h4>Studio</h4><nav><a href="%(b)s/chi-siamo/">Chi siamo</a><a href="%(b)s/metodo/">Il metodo</a><a href="%(b)s/risultati/">Risultati</a><a href="%(b)s/contatti/">Contatti</a></nav></div>
-    <div><h4>Servizi</h4><nav>%(s)s</nav></div>
-    <div><h4>Contatti</h4><nav><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Mauro+Macchi+8+Milano" rel="noopener">%(v)s<br>%(c)s</a><a href="mailto:%(m)s">%(m)s</a><a href="mailto:%(p)s">%(p)s</a><a href="%(b)s/contatti/">Richiedi una valutazione</a></nav></div>
+    <div><h2 class="f-t">Studio</h2><nav><a href="%(b)s/chi-siamo/">Chi siamo</a><a href="%(b)s/metodo/">Il metodo</a><a href="%(b)s/risultati/">Risultati</a><a href="%(b)s/contatti/">Contatti</a></nav></div>
+    <div><h2 class="f-t">Servizi</h2><nav>%(s)s</nav></div>
+    <div><h2 class="f-t">Contatti</h2><nav><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Mauro+Macchi+8+Milano" rel="noopener">%(v)s<br>%(c)s</a><a href="mailto:%(m)s">%(m)s</a><a href="mailto:%(p)s">%(p)s</a><a href="%(b)s/contatti/">Richiedi una valutazione</a></nav></div>
   </div>
   <div class="legal">
     <span>© <span id="year">2026</span> Studio Green Capital SRL · C.F. e P.IVA %(iva)s · REA %(rea)s · Tutti i diritti riservati</span>
@@ -198,7 +206,7 @@ def page(path, title, desc, body, light=False, extra_js=""):
 def phero(eyebrow, h1, lede, crumbs=None, img=None):
     c = ""
     if crumbs:
-        c = '<div class="crumbs">' + " / ".join('<a href="%s">%s</a>' % (h, l) if h else "<span>%s</span>" % l for l, h in crumbs) + "</div>"
+        c = '<nav class="crumbs" aria-label="Percorso">' + '<i aria-hidden="true">/</i>'.join('<a href="%s">%s</a>' % (h, l) if h else '<span aria-current="page">%s</span>' % l for l, h in crumbs) + "</nav>"
     im = '<img class="bgimg" src="%s/%s.webp" alt="" loading="eager">' % (IMG, img) if img else ""
     return """<section class="phero dark%s">%s<div class="wrap">%s<p class="eyebrow rv in">%s</p><h1 class="rv in">%s</h1><p class="lede rv in rv-d1">%s</p></div></section>""" % (" has-img" if img else "", im, c, eyebrow, h1, lede)
 
@@ -209,7 +217,7 @@ def cta_band(h2, p, btn="Richiedi una valutazione", img="germoglio", second=None
 def service_cards(with_cta=True):
     cards = []
     for i, s in enumerate(SERVICES):
-        cards.append('<a class="card rv rv-d%d" href="%s"><span class="ico">%s</span><span class="n">%s</span><h3>%s</h3><p>%s</p><span class="link">Approfondisci %s</span></a>' % (i % 3 + 1, surl(s), ico(s["icon"]), s["n"], s["title"], s["teaser"], arrow()))
+        cards.append('<a class="card rv rv-d%d" href="%s"><span class="foto"><img src="%s/%s.webp" alt="" loading="lazy"></span><span class="ico">%s</span><span class="n">%s</span><h3>%s</h3><p>%s</p><span class="link">Approfondisci %s</span></a>' % (i % 3 + 1, surl(s), IMG, s["img"], ico(s["icon"]), s["n"], s["title"], s["teaser"], arrow()))
     if with_cta:
         cards.append('<a class="card cta rv rv-d3" href="%s/contatti/"><span class="ico">%s</span><h3>Non sapete da dove partire?</h3><p>Iniziamo da un’analisi preliminare del vostro profilo energetico: riservata, senza impegno, con numeri concreti.</p><span class="link">Richiedi una valutazione %s</span></a>' % (BASE, ico("i-chat"), arrow()))
     return '<div class="grid3">%s</div>' % "".join(cards)
@@ -294,7 +302,7 @@ def home():
 
     b.append("""
 <section class="stats"><div class="wrap">
-  <div class="stat rv"><b data-count="25" data-prefix="10–" data-suffix="%">10–25%</b><p>l’ordine di grandezza della riduzione ottenibile aggregando i volumi e ristrutturando i contratti</p></div>
+  <div class="stat rv"><b>10–25%</b><p>l’ordine di grandezza della riduzione ottenibile aggregando i volumi e ristrutturando i contratti</p></div>
   <div class="stat rv rv-d1"><b data-count="25" data-prefix="×">×25</b><p>fra il mese più economico e quello più caro dell’ultimo decennio: da 22 a 543 €/MWh</p></div>
   <div class="stat rv rv-d2"><b data-count="75" data-suffix="%">75%</b><p>della bolletta dipende da materia prima e margine del fornitore: la parte su cui si può intervenire</p></div>
   <div class="stat rv rv-d3"><b>0</b><p>prodotti da vendere. Siamo advisor indipendenti, non fornitori né installatori</p></div>
@@ -338,11 +346,11 @@ def home():
   <div class="case rv">
     <div class="img"><img src="%(i)s/fotovoltaico.webp" alt="Impianto fotovoltaico industriale visto dall’alto" loading="lazy"></div>
     <div class="body">
-      <p class="eyebrow">Risultati</p>
+      <p class="eyebrow">Uno scenario</p>
       <h3>Manifatturiero, Nord Italia. <em>3,8 GWh l’anno.</em></h3>
       <p>Nuova strategia di acquisto, contratti rinegoziati, copertura del rischio prezzo e un impianto fotovoltaico da 1 MWp in autoconsumo. Un intervento su più leve, coordinato da un solo interlocutore.</p>
-      <div class="kpis"><div class="kpi"><b>−15%%</b><span>costo unitario dell’energia</span></div><div class="kpi"><b>−55%%</b><span>spesa energetica complessiva</span></div><div class="kpi"><b>1 MWp</b><span>fotovoltaico in autoconsumo</span></div></div>
-      <a class="link" href="%(b)s/risultati/">Leggi il caso %(a)s</a>
+      <div class="kpis"><div class="kpi"><b>−15%%</b><span>costo unitario dell’energia</span></div><div class="kpi"><b>−35%%</b><span>spesa energetica complessiva</span></div><div class="kpi"><b>1 MWp</b><span>fotovoltaico in autoconsumo</span></div></div>
+      <a class="link" href="%(b)s/risultati/">Vedi lo scenario %(a)s</a>
     </div>
   </div>
 </div></section>""" % {"i": IMG, "b": BASE, "a": arrow()})
@@ -403,7 +411,7 @@ def servizi():
                crumbs=[("Home", BASE + "/"), ("Servizi", None)])]
     rows = []
     for s in SERVICES:
-        rows.append("""<div class="row rv"><div class="n">%s</div><div><h3>%s</h3><span class="tag">%s</span></div><div><p>%s</p><p>%s</p><a class="link" href="%s">Approfondisci %s</a></div></div>""" % (s["n"], s["title"], s["short"], s["lede"], s["teaser"], surl(s), arrow()))
+        rows.append("""<div class="row rv"><div class="n">%s</div><div><h2>%s</h2><span class="tag">%s</span></div><div><p>%s</p><p>%s</p><a class="link" href="%s">Approfondisci %s</a></div></div>""" % (s["n"], s["title"], s["short"], s["lede"], s["teaser"], surl(s), arrow()))
     b.append('<section class="sec light"><div class="wrap"><div class="rows">%s</div></div></section>' % "".join(rows))
     b.append("""
 <section class="sec dark"><div class="wrap">
@@ -419,8 +427,8 @@ def servizio(s, i):
     b = [phero("Servizi · %s" % s["n"], s["title"], s["lede"], crumbs=[("Home", BASE + "/"), ("Servizi", BASE + "/servizi/"), (s["title"], None)], img=s["img"])]
     b.append("""
 <section class="sec light"><div class="wrap"><div class="two-col">
-  <div class="panel rv"><p class="eyebrow">Il problema</p><h3>Com’è oggi, nella maggior parte delle imprese</h3><p>%s</p></div>
-  <div class="panel dark rv rv-d1"><p class="eyebrow">La nostra risposta</p><h3>Come lo affrontiamo</h3><p>%s</p></div>
+  <div class="panel rv"><p class="eyebrow">Il problema</p><h2>Com’è oggi, nella maggior parte delle imprese</h2><p>%s</p></div>
+  <div class="panel dark rv rv-d1"><p class="eyebrow">La nostra risposta</p><h2>Come lo affrontiamo</h2><p>%s</p></div>
 </div></div></section>""" % (s["problem"], s["answer"]))
     b.append("""
 <section class="sec paper light"><div class="wrap"><div class="split">
@@ -462,7 +470,7 @@ def metodo():
     ]
     rows = []
     for i, (t, sub, p, out) in enumerate(det):
-        rows.append("""<div class="row rv"><div class="n">0%d</div><div><h3>%s</h3><span class="tag">%s</span></div><div><p>%s</p><h4 style="margin:22px 0 12px">Cosa resta all’impresa</h4>%s</div></div>""" % (i + 1, t, sub, p, checks(out)))
+        rows.append("""<div class="row rv"><div class="n">0%d</div><div><h2>%s</h2><span class="tag">%s</span></div><div><p>%s</p><h3 class="mini">Cosa resta all’impresa</h3>%s</div></div>""" % (i + 1, t, sub, p, checks(out)))
     b.append('<section class="sec light"><div class="wrap"><div class="rows">%s</div></div></section>' % "".join(rows))
     b.append("""
 <section class="sec dark"><div class="wrap"><div class="split">
@@ -477,10 +485,10 @@ def metodo():
 <section class="sec light"><div class="wrap">
   <div class="head rv"><p class="eyebrow">Come si inizia</p><h2>Le prime <em>quattro settimane.</em></h2><p class="lede">Dal primo contatto alla presentazione del piano. Quello che serve da parte vostra è poco: i documenti e qualche ora di confronto.</p></div>
   <div class="tl">
-    <div class="rv"><small>Settimana 1</small><h4>Primo confronto</h4><p>Un incontro riservato per capire l’impresa, i consumi, le scadenze. Raccogliamo le fatture degli ultimi dodici mesi e i contratti attivi.</p></div>
-    <div class="rv rv-d1"><small>Settimane 2–3</small><h4>Analisi</h4><p>Ricostruiamo la struttura del costo e il profilo di consumo. Se disponibile, analizziamo la curva di carico oraria.</p></div>
-    <div class="rv rv-d2"><small>Settimana 4</small><h4>Restituzione</h4><p>Vi presentiamo la mappa energetica e una stima quantificata delle opportunità: dove sta il valore e quanto vale.</p></div>
-    <div class="rv rv-d3"><small>Poi</small><h4>Decisione</h4><p>Se i numeri vi convincono, definiamo insieme il mandato. Se no, la mappa resta a voi. Senza impegno.</p></div>
+    <div class="rv"><small>Settimana 1</small><h3>Primo confronto</h3><p>Un incontro riservato per capire l’impresa, i consumi, le scadenze. Raccogliamo le fatture degli ultimi dodici mesi e i contratti attivi.</p></div>
+    <div class="rv rv-d1"><small>Settimane 2–3</small><h3>Analisi</h3><p>Ricostruiamo la struttura del costo e il profilo di consumo. Se disponibile, analizziamo la curva di carico oraria.</p></div>
+    <div class="rv rv-d2"><small>Settimana 4</small><h3>Restituzione</h3><p>Vi presentiamo la mappa energetica e una stima quantificata delle opportunità: dove sta il valore e quanto vale.</p></div>
+    <div class="rv rv-d3"><small>Poi</small><h3>Decisione</h3><p>Se i numeri vi convincono, definiamo insieme il mandato. Se no, la mappa resta a voi. Senza impegno.</p></div>
   </div>
 </div></section>""")
     b.append(cta_band("Iniziamo dalla <em>prima settimana.</em>", "Un incontro riservato, le ultime bollette, e in un mese sapete quanto valore c’è da recuperare. Il resto lo decidete dopo."))
@@ -515,8 +523,8 @@ def risultati():
   </div>
   <div class="kpis light rv" style="grid-template-columns:repeat(4,1fr);margin-top:56px">
     <div class="kpi"><b>−15%</b><span>costo unitario dell’energia acquistata</span></div>
-    <div class="kpi"><b>−55%</b><span>spesa energetica complessiva annua</span></div>
-    <div class="kpi"><b>1 MWp</b><span>fotovoltaico in autoconsumo realizzato</span></div>
+    <div class="kpi"><b>−35%</b><span>spesa energetica complessiva annua</span></div>
+    <div class="kpi"><b>1 MWp</b><span>fotovoltaico in autoconsumo</span></div>
     <div class="kpi"><b>1</b><span>interlocutore per l’intero progetto</span></div>
   </div>
 </div></section>""")
@@ -533,7 +541,7 @@ def risultati():
 </div></div></section>""")
     b.append("""
 <section class="sec-sm light"><div class="wrap"><div class="panel rv" style="max-width:860px"><p class="eyebrow">Come leggere questi numeri</p><h3>Le ipotesi, in chiaro</h3><p>Lo scenario qui sopra è costruito su prezzi di mercato reali (serie mensile GME) e su ipotesi tecniche standard: un impianto da 1 MWp in Nord Italia produce indicativamente 1,1–1,2 GWh l’anno, di cui si autoconsuma la quota compatibile con il profilo di prelievo. Il risultato finale dipende da tre leve che pesano in modo diverso: quanto viene dal mercato, quanto dalla struttura contrattuale, quanto dall’autoconsumo.</p><p>Preferiamo mostrarle che nasconderle: i numeri di un’impresa non sono quelli di un’altra, e un risparmio che non si sa da dove arriva non è un risparmio governabile. Con i vostri consumi reali facciamo lo stesso conto in un’ora.</p><p style="margin-bottom:0">Lavoriamo su dati sensibili — costi, contratti, piani industriali — e ogni mandato è coperto da riservatezza.</p></div></div></section>""")
-    b.append(cta_band("Il prossimo caso potrebbe essere <em>il vostro.</em>", "Iniziamo da un’analisi preliminare: in poche settimane sapete quanto valore c’è da recuperare nella vostra impresa."))
+    b.append(cta_band("Il prossimo conto potrebbe essere <em>il vostro.</em>", "Iniziamo da un’analisi preliminare: in poche settimane sapete quanto valore c’è da recuperare nella vostra impresa."))
     return "".join(b)
 
 # ================================================================== CONTATTI
@@ -622,17 +630,18 @@ def not_found():
 # ================================================================== generazione
 def main():
     pages = []
+    LD = '<script type="application/ld+json">%s</script>' % json.dumps({"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Studio Green Capital", "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.png", "image": SITE_URL + "/assets/img/og.png", "vatID": "IT" + PIVA, "address": {"@type": "PostalAddress", "streetAddress": VIA, "postalCode": "20124", "addressLocality": "Milano", "addressRegion": "MI", "addressCountry": "IT"}, "sameAs": ["https://www.linkedin.com/company/green-capital-srl/"]}, ensure_ascii=False)
     JS_GRAFICO = ('<script src="%s/assets/prezzi.js%s" defer></script>'
                   '<script src="%s/assets/grafico.js%s" defer></script>') % (BASE, V, BASE, V)
-    pages.append(page("/", "Studio Green Capital — Consulenza energetica strategica per le imprese", "Advisor indipendenti per la gestione strategica dell’energia: contratti, PPA, fotovoltaico e autoconsumo, efficienza. Riduciamo il costo dell’energia e lo rendiamo prevedibile.", home(), extra_js=JS_GRAFICO))
+    pages.append(page("/", "Studio Green Capital — Consulenza energetica strategica per le imprese", "Advisor indipendenti per la gestione strategica dell’energia: contratti, PPA, fotovoltaico e autoconsumo, efficienza. Riduciamo il costo dell’energia e lo rendiamo prevedibile.", home(), extra_js=JS_GRAFICO + LD))
     pages.append(page("/chi-siamo/", "Chi siamo — Studio Green Capital", "Società di consulenza energetica indipendente, spin-off italiano di InSSIDe World Inc. Nessun prodotto da vendere: solo decisioni migliori, misurate sui risultati.", chi_siamo()))
     pages.append(page("/servizi/", "Servizi — Studio Green Capital", "Supply & procurement, PPA, produzione e autoconsumo, efficienza energetica, welfare energetico: ogni leva che decide il costo dell’energia della vostra impresa.", servizi()))
     for i, s in enumerate(SERVICES):
         t = re.sub(r"&amp;", "&", s["title"])
-        pages.append(page("/servizi/%s/" % s["slug"], "%s — Studio Green Capital" % t, s["lede"][:155], servizio(s, i)))
+        pages.append(page("/servizi/%s/" % s["slug"], "%s — Studio Green Capital" % t, riassunto(s["lede"]), servizio(s, i)))
     pages.append(page("/metodo/", "Il metodo — Studio Green Capital", "Analizziamo, strutturiamo, eseguiamo, presidiamo: un processo in quattro fasi che non finisce con la firma. Remunerazione legata ai risultati.", metodo()))
     JS_SIM = '<script src="%s/assets/simulatore.js%s" defer></script>' % (BASE, V)
-    pages.append(page("/risultati/", "Risultati — Studio Green Capital", "Un caso concreto: azienda manifatturiera del Nord Italia, 3,8 GWh l’anno. Simulate il vostro caso: consumo, spesa e superficie disponibile.", risultati(), extra_js=JS_SIM))
+    pages.append(page("/risultati/", "Risultati — Studio Green Capital", "Uno scenario: azienda manifatturiera del Nord Italia, 3,8 GWh l’anno. Simulate il vostro caso: consumo, spesa e superficie disponibile.", risultati(), extra_js=JS_SIM))
     pages.append(page("/contatti/", "Contatti — Studio Green Capital", "Richiedete una valutazione riservata e senza impegno della situazione energetica della vostra impresa.", contatti()))
     pages.append(page("/privacy/", "Privacy policy — Studio Green Capital", "Informativa sul trattamento dei dati personali.", privacy(), light=True))
     pages.append(page("/cookie/", "Cookie policy — Studio Green Capital", "Informativa sull’uso dei cookie.", cookie(), light=True))

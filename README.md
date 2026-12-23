@@ -38,5 +38,5 @@ Anteprima locale: il sito è generato per l'indirizzo `/studiogreencapital/`, qu
 4. Su GitHub: Settings → Pages → Custom domain → `www.studiogreencapital.it` → spuntare "Enforce HTTPS".
 
 ## Da confermare
-- **Email ordinaria**: nel sito c'è `info@studiogreencapital.it` come segnaposto (in `build.py` e `assets/site.js`). Sul materiale ufficiale compare solo la PEC.
+- **Email ordinaria**: nel sito c'è `info@greencapital.srl` come segnaposto (in `build.py` e `assets/site.js`). Sul materiale ufficiale compare solo la PEC.
 - `greencapital.srl` sulla carta intestata: sembra un profilo social, non è stato inserito perché non è chiaro quale.
